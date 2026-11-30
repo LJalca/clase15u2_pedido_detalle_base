@@ -2,8 +2,9 @@
 
 **Institución:** Escuela Superior Politécnica Agropecuaria de Manabí Manuel Félix López (ESPAM MFL)  
 **Carrera:** Desarrollo de Software (Modalidad en Línea)  
-**Asignatura:** Programación Orientada a Objetos (`CDS-0201`) — Sesión 15 (`30/11/2026`)  
-**Metodología / Técnica:** Talleres • Actividades Prácticas  
+**Asignatura:** Programación Orientada a Objetos (`CDS-0201`) — Sesión 15 (`30/11/2026` • `17:00 – 19:00`)  
+**Metodología / Técnica:** `TALLERES` • `ACTIVIDADES PRÁCTICAS`  
+**Escenarios SGA:** AULA VIRTUAL / PLATAFORMA LMS • ENTORNOS VIRTUALES DE COLABORACIÓN Y VIDEOCONFERENCIA  
 **Docente:** Ing. Luiggi Alexander Jalca Saltos
 
 ---

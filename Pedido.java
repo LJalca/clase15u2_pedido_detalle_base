@@ -1,5 +1,6 @@
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class Pedido {
     private String codigo;
@@ -35,6 +36,6 @@ public class Pedido {
         for (DetallePedido d : detalles) {
             System.out.println(" - " + d.obtenerLinea());
         }
-        System.out.println("Total a pagar: $" + String.format("%.2f", calcularTotal()));
+        System.out.println("Total a pagar: $" + String.format(Locale.US, "%.2f", calcularTotal()));
     }
 }
