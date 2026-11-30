@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POO • Sesión 15: Asociación, Agregación y Composición (Pedido–DetallePedido)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #020617;
+      color: #f8fafc;
+      margin: 0;
+      overflow: hidden;
+    }
+    .font-mono { font-family: 'Fira Code', monospace; }
+    .slide {
+      display: none;
+      height: calc(100vh - 116px);
+      overflow-y: auto;
+      padding: 20px 32px;
+      animation: fadeIn 0.25s ease-out;
+    }
+    .slide.active { display: flex; flex-direction: column; justify-content: safe center; }
+    .slide > * { flex-shrink: 0; }
+    .slide-shell {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      min-height: calc(100vh - 156px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    pre {
+      font-family: 'Fira Code', monospace;
+      font-size: 1.03rem;
+      line-height: 1.55;
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(15, 23, 42, 0.78));
+      border: 1px solid rgba(51, 65, 85, 0.85);
+      border-radius: 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+    }
+    .code-box {
+      background: #0b1120;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .kw { color: #34d399; font-weight: 600; }
+    .tp { color: #38bdf8; font-weight: 600; }
+    .st { color: #fbbf24; }
+    .cm { color: #64748b; font-style: italic; }
+    .nu { color: #f472b6; font-weight: 600; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
+  </style>
+</head>
+<body class="h-screen flex flex-col select-none">
+
+  <!-- HEADER -->
+  <header class="h-[58px] bg-slate-950/95 border-b border-slate-800 px-6 flex items-center justify-between shrink-0 z-30">
+    <div class="flex items-center gap-3">
+      <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold tracking-wide">
+        ESPAM MFL • POO (CDS-0201)
+      </span>
+      <span class="text-sm font-semibold text-slate-300 hidden md:inline">
+        Unidad 2 • Sesión 15 (30/11/2026): Relaciones entre Clases — Asociación, Agregación y Composición
+      </span>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="w-36 sm:w-52 h-2 bg-slate-800 rounded-full overflow-hidden">
+        <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-300" style="width: 4.5%;"></div>
+      </div>
+      <span id="slide-counter" class="font-mono text-sm font-bold text-emerald-300 bg-slate-900 px-3 py-1 rounded-lg border border-slate-800">01 / 22</span>
+      <button onclick="toggleFullScreen()" title="Pantalla completa" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white transition text-xs font-bold">
+        ⛶
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 relative overflow-hidden">
+
+    <!-- SLIDE 1: PORTADA -->
+    <section class="slide active">
+      <div class="slide-shell items-center text-center">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-sm font-extrabold uppercase tracking-wider">
+          Semana 8 • Unidad 2: Clases, Objetos y Relaciones • Sesión 15
+        </div>
+        <h1 class="text-5xl sm:text-6xl font-black tracking-tight text-white leading-tight max-w-5xl">
+          Relaciones entre Clases: <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">Asociación, Agregación y Composición</span>
+        </h1>
+        <p class="text-xl sm:text-2xl text-slate-300 max-w-4xl leading-relaxed">
+          Modelado de ciclo de vida de objetos en UML, organizadores gráficos con NotebookLM y Draw.io, y práctica en Java entre <code>Pedido</code> y <code>DetallePedido</code>.
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 w-full max-w-5xl mt-4 text-left">
+          <div class="glass-card p-5">
+            <div class="text-xs font-bold uppercase text-emerald-400">Docente</div>
+            <div class="text-base font-bold text-white mt-1">Ing. Luiggi Alexander Jalca Saltos</div>
+          </div>
+          <div class="glass-card p-5">
+            <div class="text-xs font-bold uppercase text-cyan-400">Fecha y Horario</div>
+            <div class="text-base font-bold text-white mt-1">Lunes 30/11/2026<br><span class="text-slate-400 text-sm">17:00 – 19:00 (2 Horas)</span></div>
+          </div>
+          <div class="glass-card p-5">
+            <div class="text-xs font-bold uppercase text-amber-400">Metodología / Técnica</div>
+            <div class="text-base font-bold text-white mt-1">Talleres • Actividades Prácticas</div>
+          </div>
+          <div class="glass-card p-5">
+            <div class="text-xs font-bold uppercase text-violet-400">Entregables del Taller</div>
+            <div class="text-base font-bold text-white mt-1">Organizadores (NotebookLM + Draw.io) + Java <code>Pedido</code></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: AGENDA DE 2 HORAS -->
+    <section class="slide">
+      <div class="slide-shell">
+        <div>
+          <span class="text-sm font-extrabold uppercase tracking-wider text-emerald-400">Hoja de Ruta • 2 Horas Sincrónicas (17:00 – 19:00)</span>
+          <h2 class="text-4xl font-black text-white mt-1">Plan del Taller Práctico — Sesión 15</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="glass-card p-6 border-t-4 border-emerald-400 space-y-2.5">
+            <span class="text-xs font-mono font-bold px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-300">BLOQUE 1 • 17:00 – 17:45 (AD)</span>
+            <h3 class="text-2xl font-extrabold text-white">Modelos y Ciclo de Vida</h3>
+            <ul class="text-base text-slate-300 space-y-1.5">
+              <li>• Asociación (<code>──</code>), Agregación (<code>◇──</code>) y Composición (<code>◆──</code>).</li>
+              <li>• 3 ejemplos de vida real + 3 en sistemas.</li>
+              <li>• Diagramas UML completos y 2 simuladores en vivo.</li>
+              <li>• Demo en IDE: <code>Departamento</code> vs <code>Casa</code>.</li>
+            </ul>
+          </div>
+          <div class="glass-card p-6 border-t-4 border-cyan-400 space-y-2.5">
+            <span class="text-xs font-mono font-bold px-2.5 py-1 rounded bg-cyan-500/15 text-cyan-300">BLOQUE 2 • 17:45 – 18:40 (AP + TA)</span>
+            <h3 class="text-2xl font-extrabold text-white">Taller Java y Organizadores Gráficos</h3>
+            <ul class="text-base text-slate-300 space-y-1.5">
+              <li>• Codificar <code>Pedido</code> ◆── <code>DetallePedido</code> ◇── <code>Producto</code>.</li>
+              <li>• Completar 5 <code>TODO</code> del código base.</li>
+              <li>• Diseñar organizadores gráficos en <strong>NotebookLM</strong> y <strong>Draw.io</strong>.</li>
+              <li>• Revisar Tarea Moodle y Matriz de Calificación.</li>
+            </ul>
+          </div>
+          <div class="glass-card p-6 border-t-4 border-amber-400 space-y-2.5">
+            <span class="text-xs font-mono font-bold px-2.5 py-1 rounded bg-amber-500/15 text-amber-300">BLOQUE 3 • 18:40 – 19:00 (CIERRE)</span>
+            <h3 class="text-2xl font-extrabold text-white">Evaluación Formativa (15 Preguntas)</h3>
+            <ul class="text-base text-slate-300 space-y-1.5">
+              <li>• Test interactivo de 15 preguntas equilibradas.</li>
+              <li>• Retroalimentación técnica en cada ítem.</li>
+              <li>• Cierre previo a la Evaluación de Unidad 2.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: LAS 3 RELACIONES DE UN VISTAZO -->
+    <section class="slide">
+      <div class="slide-shell">
+        <div>
+          <span class="text-sm font-extrabold uppercase tracking-wider text-emerald-400">Concepto General (AD) • Relaciones entre Clases</span>
+          <h2 class="text-4xl font-black text-white mt-1">Asociación vs Agregación vs Composición</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="glass-card p-6 border-t-4 border-sky-400 space-y-3">
+            <div class="font-mono text-2xl font-black text-sky-300">A ────── B</div>
+            <h3 class="text-2xl font-extrabold text-white">1. Asociación</h3>
+            <p class="text-base text-slate-300 leading-relaxed">
+              Relación estructural general: un objeto <strong>usa o conoce</strong> a otro para colaborar, sin que uno sea "parte" del otro.
+            </p>
+            <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-sky-200">
+              <strong>Ciclo de vida:</strong> 100% independientes.<br>
+              <strong>Frase:</strong> "conoce a" / "usa a".
+            </div>
+          </div>
+
+          <div class="glass-card p-6 border-t-4 border-amber-400 space-y-3">
+            <div class="font-mono text-2xl font-black text-amber-300">Todo ◇──── Parte</div>
+            <h3 class="text-2xl font-extrabold text-white">2. Agregación</h3>
+            <p class="text-base text-slate-300 leading-relaxed">
+              Relación <strong>"tiene un" débil</strong> (rombo blanco hueco en el Todo). El contenedor agrupa partes creadas afuera.
+            </p>
+            <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-amber-200">
+              <strong>Ciclo de vida:</strong> Si el Todo muere, <strong>la Parte sobrevive</strong>.<br>
+              <strong>Frase:</strong> "tiene un" (compartible).
+            </div>
+          </div>
+
+          <div class="glass-card p-6 border-t-4 border-emerald-400 space-y-3">
+            <div class="font-mono text-2xl font-black text-emerald-300">Todo ◆──── Parte</div>
+            <h3 class="text-2xl font-extrabold text-white">3. Composición</h3>
+            <p class="text-base text-slate-300 leading-relaxed">
+              Relación <strong>"parte de" fuerte</strong> (rombo negro relleno en el Todo). El contenedor crea, posee y destruye sus partes.
+            </p>
+            <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-emerald-200">
+              <strong>Ciclo de vida:</strong> Si el Todo muere, <strong>la Parte también muere</strong>.<br>
+              <strong>Frase:</strong> "está compuesto por" (exclusivo).
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: PREGUNTA CLAVE DEL CICLO DE VIDA -->
+    <section class="slide">
+      <div class="slide-shell">
+        <div>
+          <span class="text-sm font-extrabold uppercase tracking-wider text-cyan-400">Regla de Oro para Decidir en 5 Segundos</span>
+          <h2 class="text-4xl font-black text-white mt-1">La Prueba Definitiva: "¿Qué Pasa si Elimino el Contenedor?"</h2>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="glass-card p-6 border-l-4 border-amber-400 space-y-4">
+            <h3 class="text-2xl font-extrabold text-amber-300">Caso A: La parte SIGUE teniendo sentido sola → Agregación (<code>◇</code>)</h3>
+            <p class="text-lg text-slate-200 leading-relaxed">
+              Si eliminamos el departamento de "Sistemas" o cancelamos un pedido, <strong>¿desaparecen los docentes o los productos del catálogo?</strong>
+            </p>
+            <div class="p-4 rounded-xl bg-amber-950/35 border border-amber-600/60 text-base text-amber-200">
+              <strong>NO.</strong> Los docentes siguen trabajando en la universidad y los productos siguen disponibles en el catálogo para otros pedidos.
+            </div>
+          </div>
+          <div class="glass-card p-6 border-l-4 border-emerald-400 space-y-4">
+            <h3 class="text-2xl font-extrabold text-emerald-300">Caso B: La parte PIERDE sentido y desaparece → Composición (<code>◆</code>)</h3>
+            <p class="text-lg text-slate-200 leading-relaxed">
+              Si eliminamos un <code>Pedido</code> o demolemos una <code>Casa</code>, <strong>¿pueden existir flotando sus <code>DetallePedido</code> o sus <code>Habitacion</code>es?</strong>
+            </p>
+            <div class="p-4 rounded-xl bg-emerald-950/35 border border-emerald-600/60 text-base text-emerald-200">
+              <strong>NO.</strong> Cada <code>DetallePedido</code> pertenece exclusivamente a ese <code>Pedido</code>: nace cuando se agrega al pedido y muere cuando el pedido se elimina.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: 3 EJEMPLOS DE LA VIDA REAL -->
+    <section class="slide">
+      <div class="slide-shell">
+        <div>
+          <span class="text-sm font-extrabold uppercase tracking-wider text-emerald-400">Conexión Cotidiana • 3 Ejemplos de la Vida Real</span>
+          <h2 class="text-4xl font-black text-white mt-1">Las 3 Relaciones en el Mundo Real</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="glass-card p-6 border-t-4 border-sky-400 space-y-3">
+            <div class="text-4xl">📚</div>
+            <span class="text-xs font-mono font-bold text-sky-300 uppercase">Asociación (──)</span>
+            <h3 class="text-2xl font-extrabold text-white">1. Estudiante y Biblioteca</h3>
+            <p class="text-base text-slate-300 leading-relaxed">
+              Un estudiante visita y solicita libros en la biblioteca. Ninguno es propiedad ni parte estructural del otro.
+            </p>
+          </div>
+          <div class="glass-card p-6 border-t-4 border-amber-400 space-y-3">
+            <div class="text-4xl">⚽</div>
+            <span class="text-xs font-mono font-bold text-amber-300 uppercase">Agregación (◇──)</span>
+            <h3 class="text-2xl font-extrabold text-white">2. Equipo de Fútbol y Jugadores</h3>
+            <p class="text-base text-slate-300 leading-relaxed">
+              Un club reúne jugadores en su plantilla; si el club desaparece, los jugadores siguen existiendo y pueden jugar en otro equipo.
+            </p>
+          </div>
+          <div class="glass-card p-6 border-t-4 border-emerald-400 space-y-3">
+            <div class="text-4xl">🏠</div>
+            <span class="text-xs font-mono font-bold text-emerald-300 uppercase">Composición (◆──)</span>
+            <h3 class="text-2xl font-extrabold text-white">3. Casa y Habitaciones</h3>
+            <p class="text-base text-slate-300 leading-relaxed">
+              Una casa está compuesta por sala, cocina y dormitorios. Si se demuele la casa, sus habitaciones dejan de existir automáticamente.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: 3 EJEMPLOS EN SISTEMAS DE SOFTWARE -->
+    <section class="slide">
+      <div class="slide-shell">
+        <div>
+          <span class="text-sm font-extrabold uppercase tracking-wider text-cyan-400">Ingeniería de Software • 3 Ejemplos en Sistemas Reales</span>
+          <h2 class="text-4xl font-black text-white mt-1">Asociación, Agregación y Composición en Producción</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="glass-card p-6 border-l-4 border-sky-400 space-y-3">
+            <span class="inline-block px-3 py-1 rounded bg-sky-500/15 text-sky-300 text-xs font-extrabold uppercase">Sistema 1 • Asociación</span>
+            <h3 class="text-2xl font-extrabold text-white">Médico y Paciente</h3>
+            <p class="text-base text-slate-300 leading-relaxed">
+              En un sistema hospitalario, un médico atiende a muchos pacientes y un paciente puede atenderse con varios médicos (<code>* ── *</code>).
+            </p>
+          </div>
+          <div class="glass-card p-6 border-l-4 border-amber-400 space-y-3">
+            <span class="inline-block px-3 py-1 rounded bg-amber-500/15 text-amber-300 text-xs font-extrabold uppercase">Sistema 2 • Agregación</span>
+            <h3 class="text-2xl font-extrabold text-white">Playlist y Canciones</h3>
+            <p class="text-base text-slate-300 leading-relaxed">
+              En Spotify, si eliminas tu lista de reproducción, las canciones siguen intactas en la plataforma y en otras playlists (<code>Playlist ◇── Cancion</code>).
+            </p>
+          </div>
+          <div class="glass-card p-6 border-l-4 border-emerald-400 space-y-3">
+            <span class="inline-block px-3 py-1 rounded bg-emerald-500/15 text-emerald-300 text-xs font-extrabold uppercase">Sistema 3 • Composición</span>
+            <h3 class="text-2xl font-extrabold text-white">Pedido y DetallePedido</h3>
+            <p class="text-base text-slate-300 leading-relaxed">
+              En un e-commerce, las líneas de detalle (producto, cantidad, subtotal) nacen dentro del pedido y se borran en cascada si el pedido se elimina (<code>Pedido ◆── DetallePedido</code>).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: DIAGRAMA UML COMPLETO PEDIDO - DETALLEPEDIDO - PRODUCTO -->
+    <section class="slide">
+      <div class="slide-shell">
+        <div>
+          <span class="text-sm font-extrabold uppercase tracking-wider text-emerald-400">Modelado UML Completo • Referencia para Draw.io</span>
+          <h2 class="text-4xl font-black text-white mt-1">Diagrama UML: <code>Pedido</code> ◆── <code>DetallePedido</code> ◇── <code>Producto</code></h2>
+        </div>
+        <div class="glass-card p-5">
+          <svg viewBox="0 0 1160 350" class="w-full h-auto">
+            <!-- Pedido -->
+            <rect x="20" y="34" width="335" height="275" rx="14" fill="#0b1120" stroke="#34d399" stroke-width="2.5"/>
+            <text x="187" y="66" text-anchor="middle" fill="#6ee7b7" font-size="21" font-weight="800">Pedido</text>
+            <line x1="20" y1="80" x2="355" y2="80" stroke="#334155" stroke-width="1.5"/>
+            <text x="36" y="108" fill="#e2e8f0" font-size="14" font-family="Fira Code">- codigo: String</text>
+            <text x="36" y="132" fill="#e2e8f0" font-size="14" font-family="Fira Code">- cliente: String</text>
+            <text x="36" y="156" fill="#34d399" font-size="14" font-family="Fira Code">- detalles: List&lt;DetallePedido&gt;</text>
+            <line x1="20" y1="174" x2="355" y2="174" stroke="#334155" stroke-width="1.5"/>
+            <text x="36" y="202" fill="#e2e8f0" font-size="14" font-family="Fira Code">+ Pedido(String, String)</text>
+            <text x="36" y="226" fill="#fbbf24" font-size="14" font-family="Fira Code">+ agregarDetalle(Producto, int): void</text>
+            <text x="36" y="250" fill="#fbbf24" font-size="14" font-family="Fira Code">+ calcularTotal(): double</text>
+            <text x="36" y="274" fill="#fbbf24" font-size="14" font-family="Fira Code">+ cancelarPedido(): void</text>
+            <text x="36" y="298" fill="#94a3b8" font-size="14" font-family="Fira Code">+ mostrarResumen(): void</text>
+
+            <!-- Composicion: Rombo relleno negro/verde en Pedido -->
+            <polygon points="355,170 374,158 393,170 374,182" fill="#34d399" stroke="#34d399" stroke-width="2"/>
+            <line x1="393" y1="170" x2="452" y2="170" stroke="#34d399" stroke-width="2.5"/>
+            <text x="372" y="148" fill="#6ee7b7" font-size="14" font-weight="800" font-family="Fira Code">1</text>
+            <text x="418" y="148" fill="#6ee7b7" font-size="14" font-weight="800" font-family="Fira Code">1..*</text>
+            <text x="404" y="202" text-anchor="middle" fill="#34d399" font-size="12" font-weight="800">COMPOSICIÓN</text>
+
+            <!-- DetallePedido -->
+            <rect x="452" y="64" width="315" height="215" rx="14" fill="#0b1120" stroke="#38bdf8" stroke-width="2.5"/>
+            <text x="609" y="96" text-anchor="middle" fill="#7dd3fc" font-size="21" font-weight="800">DetallePedido</text>
+            <line x1="452" y1="110" x2="767" y2="110" stroke="#334155" stroke-width="1.5"/>
+            <text x="468" y="138" fill="#fbbf24" font-size="14" font-family="Fira Code">- producto: Producto</text>
+            <text x="468" y="162" fill="#e2e8f0" font-size="14" font-family="Fira Code">- cantidad: int</text>
+            <line x1="452" y1="180" x2="767" y2="180" stroke="#334155" stroke-width="1.5"/>
+            <text x="468" y="208" fill="#e2e8f0" font-size="14" font-family="Fira Code">+ DetallePedido(Producto, int)</text>
+            <text x="468" y="234" fill="#38bdf8" font-size="14" font-family="Fira Code">+ calcularSubtotal(): double</text>
+            <text x="468" y="260" fill="#38bdf8" font-size="14" font-family="Fira Code">+ obtenerLinea(): String</text>
+
+            <!-- Agregacion: Rombo hueco en DetallePedido -->
+            <polygon points="767,170 786,158 805,170 786,182" fill="#020617" stroke="#fbbf24" stroke-width="2.5"/>
+            <line x1="805" y1="170" x2="862" y2="170" stroke="#fbbf24" stroke-width="2.5"/>
+            <text x="774" y="148" fill="#fde68a" font-size="14" font-weight="800" font-family="Fira Code">0..*</text>
+            <text x="844" y="148" fill="#fde68a" font-size="14" font-weight="800" font-family="Fira Code">1</text>
+            <text x="815" y="202" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="800">AGREGACIÓN</text>
+
+            <!-- Producto -->
+            <rect x="862" y="54" width="278" height="235" rx="14" fill="#0b1120" stroke="#fbbf24" stroke-width="2.5"/>
+            <text x="1001" y="86" text-anchor="middle" fill="#fde68a" font-size="21" font-weight="800">Producto</text>
+            <line x1="862" y1="100" x2="1140" y2="100" stroke="#334155" stroke-width="1.5"/>
+            <text x="878" y="128" fill="#e2e8f0" font-size="14" font-family="Fira Code">- codigo: String</text>
+            <text x="878" y="152" fill="#e2e8f0" font-size="14" font-family="Fira Code">- nombre: String</text>
+            <text x="878" y="176" fill="#e2e8f0" font-size="14" font-family="Fira Code">- precio: double</text>
+            <line x1="862" y1="194" x2="1140" y2="194" stroke="#334155" stroke-width="1.5"/>
+            <text x="878" y="222" fill="#e2e8f0" font-size="14" font-family="Fira Code">+ Producto(String,String,double)</text>
+            <text x="878" y="246" fill="#fbbf24" font-size="14" font-family="Fira Code">+ getNombre(): String</text>
+            <text x="878" y="270" fill="#fbbf24" font-size="14" font-family="Fira Code">+ getPrecio(): double</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: CÓMO SE DISTINGUEN EN CÓDIGO JAVA -->
+    <section class="slide">
+      <div class="slide-shell">
+        <div>
+          <span class="text-sm font-extrabold uppercase tracking-wider text-amber-400">De UML a Código Java • Diferencia Práctica</span>
+          <h2 class="text-4xl font-black text-white mt-1">¿Cómo Reconocer Agregación vs Composición en Java?</h2>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="glass-card p-6 border-t-4 border-amber-400 space-y-3">
+            <h3 class="text-2xl font-extrabold text-amber-300">Agregación (<code>◇──</code>): Recibe el objeto ya creado</h3>
+            <div class="code-box">
+<pre><span class="cm">// El Docente se crea FUERA y se pasa por parámetro</span>
+<span class="kw">public void</span> agregarDocente(<span class="tp">Docente</span> docente) {
+    <span class="kw">this</span>.docentes.add(docente);
+}
+
+<span class="cm">// En Main:</span>
+<span class="tp">Docente</span> prof = <span class="kw">new</span> <span class="tp">Docente</span>(<span class="st">"Ing. Sofia Vera"</span>);
+depto.agregarDocente(prof);
+depto = <span class="kw">null</span>; <span class="cm">// prof sigue vivo afuera</span></pre>
+            </div>
+          </div>
+          <div class="glass-card p-6 border-t-4 border-emerald-400 space-y-3">
+            <h3 class="text-2xl font-extrabold text-emerald-300">Composición (<code>◆──</code>): Crea el objeto internamente</h3>
+            <div class="code-box">
+<pre><span class="cm">// Pedido crea internamente su propio DetallePedido</span>
+<span class="kw">public void</span> agregarDetalle(<span class="tp">Producto</span> prod, <span class="kw">int</span> cant) {
+    <span class="kw">this</span>.detalles.add(<span class="kw">new</span> <span class="tp">DetallePedido</span>(prod, cant));
+}
+
+<span class="cm">// Si el Pedido se cancela, sus detalles desaparecen:</span>
+<span class="kw">public void</span> cancelarPedido() {
+    detalles.clear();
+}</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: SIMULADOR 1 — CICLO DE VIDA EN VIVO -->
+    <section class="slide">
+      <div class="slide-shell">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-sm font-extrabold uppercase tracking-wider text-emerald-400">Simulador Dinámico 1 • Ciclo de Vida</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-white">Experimento en Vivo: Eliminar Contenedor</h2>
+          </div>
+          <button onclick="resetLifeSim()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-bold text-white">↺ Restaurar Ambos Modelos</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Agregacion -->
+          <div class="glass-card p-6 border-t-4 border-amber-400 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-2xl font-extrabold text-amber-300">Agregación: Departamento ◇── Docente</h3>
+              <button onclick="destroyDepto()" id="btn-destroy-depto" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm">🗑 Eliminar Departamento</button>
+            </div>
+            <div id="life-agg-view" class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3 min-h-[195px]"></div>
+            <div id="life-agg-msg" class="text-sm text-amber-200 font-semibold"></div>
+          </div>
+
+          <!-- Composicion -->
+          <div class="glass-card p-6 border-t-4 border-emerald-400 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-2xl font-extrabold text-emerald-300">Composición: Pedido ◆── DetallePedido</h3>
+              <button onclick="destroyPedido()" id="btn-destroy-pedido" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm">🗑 Cancelar / Eliminar Pedido</button>
+            </div>
+            <div id="life-comp-view" class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3 min-h-[195px]"></div>
+            <div id="life-comp-msg" class="text-sm text-emerald-200 font-semibold"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: SIMULADOR 2 — CLASIFICADOR INTERACTIVO -->
+    <section class="slide">
+      <div class="slide-shell">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-sm font-extrabold uppercase tracking-wider text-cyan-400">Simulador Dinámico 2 • Laboratorio UML</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-white">Clasifica la Relación: ¿Asociación, Agregación o Composición?</h2>
+          </div>
+          <span id="clf-counter" class="px-4 py-1.5 rounded-xl bg-slate-900 border border-slate-700 font-mono text-sm font-bold text-cyan-300">Caso 1 / 6</span>
+        </div>
+        <div class="glass-card p-7 space-y-5">
+          <div id="clf-text" class="text-2xl font-extrabold text-white leading-snug"></div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <button onclick="checkClf('asociacion')" class="p-5 rounded-2xl bg-slate-950 hover:bg-sky-950/60 border border-slate-700 hover:border-sky-400 text-left transition">
+              <div class="font-mono font-extrabold text-sky-400 text-lg">Asociación (──)</div>
+              <div class="text-sm text-slate-300 mt-1">Colaboran / se conocen</div>
+            </button>
+            <button onclick="checkClf('agregacion')" class="p-5 rounded-2xl bg-slate-950 hover:bg-amber-950/60 border border-slate-700 hover:border-amber-400 text-left transition">
+              <div class="font-mono font-extrabold text-amber-400 text-lg">Agregación (◇──)</div>
+              <div class="text-sm text-slate-300 mt-1">Todo–parte débil (sobrevive)</div>
+            </button>
+            <button onclick="checkClf('composicion')" class="p-5 rounded-2xl bg-slate-950 hover:bg-emerald-950/60 border border-slate-700 hover:border-emerald-400 text-left transition">
+              <div class="font-mono font-extrabold text-emerald-400 text-lg">Composición (◆──)</div>
+              <div class="text-sm text-slate-300 mt-1">Todo–parte fuerte (muere con el todo)</div>
+            </button>
+          </div>
+          <div id="clf-feedback" class="hidden p-4 rounded-xl text-base"></div>
+          <div class="flex justify-between pt-2 border-t border-slate-800">
+            <button onclick="navClf(-1)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold">← Anterior</button>
+            <button onclick="navClf(1)" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold">Siguiente Caso →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: MAPA DE CÓDIGO BASE (AP) -->
+    <section class="slide">
+      <div class="slide-shell">
+        <div>
+          <span class="text-sm font-extrabold uppercase tracking-wider text-emerald-400">Práctica Guiada (AP 2.0h) • Proyecto Base</span>
+          <h2 class="text-4xl font-black text-white mt-1">Mapa de tus 5 <code>TODO</code> en <code>clase15u2_pedido_detalle_base/</code></h2>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="glass-card p-6 space-y-3">
+            <h3 class="text-2xl font-extrabold text-cyan-300">Archivos del Proyecto</h3>
+            <ul class="space-y-2.5 text-base text-slate-200">
+              <li><span class="font-mono font-bold text-amber-300">Producto.java:</span> Ya lista (entidad del catálogo — Agregación).</li>
+              <li><span class="font-mono font-bold text-cyan-300">DetallePedido.java (TODO 1):</span> <code>calcularSubtotal()</code> y <code>obtenerLinea()</code>.</li>
+              <li><span class="font-mono font-bold text-emerald-300">Pedido.java (TODO 2, 3, 4):</span> <code>agregarDetalle()</code>, <code>calcularTotal()</code> y <code>cancelarPedido()</code>.</li>
+              <li><span class="font-mono font-bold text-violet-300">Main.java (TODO 5):</span> Agregar 3er producto, cancelar pedido y verificar que los <code>Producto</code> sobreviven.</li>
+            </ul>
+          </div>
+          <div class="code-box flex flex-col justify-center">
+            <div class="text-xs font-bold uppercase text-amber-400 mb-2">Producto.java (ya lista en el código base):</div>
+<pre><span class="kw">public class</span> <span class="tp">Producto</span> {
+    <span class="kw">private</span> <span class="tp">String</span> codigo;
+    <span class="kw">private</span> <span class="tp">String</span> nombre;
+    <span class="kw">private double</span> precio;
+
+    <span class="kw">public</span> <span class="tp">Producto</span>(<span class="tp">String</span> codigo, <span class="tp">String</span> nombre, <span class="kw">double</span> precio) {
+        <span class="kw">this</span>.codigo = codigo;
+        <span class="kw">this</span>.nombre = nombre;
+        <span class="kw">this</span>.precio = precio;
+    }
+    <span class="kw">public</span> <span class="tp">String</span> getNombre() { <span class="kw">return</span> nombre; }
+    <span class="kw">public double</span> getPrecio() { <span class="kw">return</span> precio; }
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: GUÍA DE CÓDIGO TODO 1 (DetallePedido) -->
+    <section class="slide">
+      <div class="slide-shell">
+        <div>
+          <span class="text-sm font-extrabold uppercase tracking-wider text-cyan-400">Guía de Código 1/3 • Referencia directa para TODO 1</span>
+          <h2 class="text-4xl font-black text-white mt-1">Clase <code>DetallePedido</code> (Parte de la Composición)</h2>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 code-box">
+<pre><span class="kw">public class</span> <span class="tp">DetallePedido</span> {
+    <span class="kw">private</span> <span class="tp">Producto</span> producto;
+    <span class="kw">private int</span> cantidad;
+
+    <span class="kw">public</span> <span class="tp">DetallePedido</span>(<span class="tp">Producto</span> producto, <span class="kw">int</span> cantidad) {
+        <span class="kw">this</span>.producto = producto;
+        <span class="kw">this</span>.cantidad = cantidad;
+    }
+
+    <span class="kw">public double</span> calcularSubtotal() {
+        <span class="kw">return</span> producto.getPrecio() * cantidad;
+    }
+
+    <span class="kw">public</span> <span class="tp">String</span> obtenerLinea() {
+        <span class="kw">return</span> producto.getNombre() + <span class="st">" x"</span> + cantidad
+            + <span class="st">" = $"</span> + <span class="tp">String</span>.format(<span class="st">"%.2f"</span>, calcularSubtotal());
+    }
+}</pre>
+          </div>
+          <div class="lg:col-span-5 glass-card p-6 space-y-3">
+            <h3 class="text-xl font-extrabold text-cyan-300">Observa las dos relaciones</h3>
+            <div class="p-3.5 rounded-xl bg-slate-950 border border-amber-700/60 text-base text-amber-200">
+              <strong>Hacia <code>Producto</code> (Agregación ◇):</strong> recibe un <code>Producto</code> que ya existía en el catálogo.
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-700/60 text-base text-emerald-200">
+              <strong>Responsabilidad clara:</strong> cada detalle sabe calcular su propio subtotal sin que <code>Pedido</code> manipule precios directamente.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 13: GUÍA DE CÓDIGO TODO 2 (Composición en Pedido) -->
+    <section class="slide">
+      <div class="slide-shell">
+        <div>
+          <span class="text-sm font-extrabold uppercase tracking-wider text-emerald-400">Guía de Código 2/3 • Referencia directa para TODO 2</span>
+          <h2 class="text-4xl font-black text-white mt-1">Composición en <code>Pedido.agregarDetalle()</code></h2>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 code-box">
+<pre><span class="kw">public class</span> <span class="tp">Pedido</span> {
+    <span class="kw">private</span> <span class="tp">String</span> codigo;
+    <span class="kw">private</span> <span class="tp">String</span> cliente;
+    <span class="kw">private</span> <span class="tp">List</span>&lt;<span class="tp">DetallePedido</span>&gt; detalles;
+
+    <span class="kw">public</span> <span class="tp">Pedido</span>(<span class="tp">String</span> codigo, <span class="tp">String</span> cliente) {
+        <span class="kw">this</span>.codigo = codigo;
+        <span class="kw">this</span>.cliente = cliente;
+        <span class="kw">this</span>.detalles = <span class="kw">new</span> <span class="tp">ArrayList</span>&lt;&gt;();
+    }
+
+    <span class="kw">public void</span> agregarDetalle(<span class="tp">Producto</span> producto, <span class="kw">int</span> cantidad) {
+        <span class="kw">if</span> (producto != <span class="kw">null</span> &amp;&amp; cantidad &gt; <span class="nu">0</span>) {
+            detalles.add(<span class="kw">new</span> <span class="tp">DetallePedido</span>(producto, cantidad));
+        }
+    }
+}</pre>
+          </div>
+          <div class="lg:col-span-5 glass-card p-6 space-y-3">
+            <h3 class="text-xl font-extrabold text-emerald-300">¿Por qué esto es Composición?</h3>
+            <p class="text-base text-slate-200 leading-relaxed">
+              Quien usa <code>Pedido</code> nunca hace <code>new DetallePedido(...)</code> afuera. Es el propio <code>Pedido</code> quien crea cada detalle internamente y lo guarda en su lista privada.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 14: GUÍA DE CÓDIGO TODO 3 y TODO 4 -->
+    <section class="slide">
+      <div class="slide-shell">
+        <div>
+          <span class="text-sm font-extrabold uppercase tracking-wider text-amber-400">Guía de Código 3/3 • Referencia para TODO 3 y TODO 4</span>
+          <h2 class="text-4xl font-black text-white mt-1">Total del Pedido y Destrucción de Detalles</h2>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="code-box">
+            <div class="text-xs font-bold uppercase text-cyan-400 mb-2">TODO 3 — calcularTotal():</div>
+<pre><span class="kw">public double</span> calcularTotal() {
+    <span class="kw">double</span> total = <span class="nu">0.0</span>;
+    <span class="kw">for</span> (<span class="tp">DetallePedido</span> d : detalles) {
+        total += d.calcularSubtotal();
+    }
+    <span class="kw">return</span> total;
+}</pre>
+          </div>
+          <div class="code-box">
+            <div class="text-xs font-bold uppercase text-rose-400 mb-2">TODO 4 — cancelarPedido():</div>
+<pre><span class="kw">public void</span> cancelarPedido() {
+    detalles.clear();
+    <span class="tp">System</span>.out.println(<span class="st">"Pedido "</span> + codigo
+        + <span class="st">" cancelado: items = "</span> + detalles.size());
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 15: SALIDA ESPERADA EN CONSOLA -->
+    <section class="slide">
+      <div class="slide-shell">
+        <div>
+          <span class="text-sm font-extrabold uppercase tracking-wider text-emerald-400">Verificación en IDE • TODO 5 en Main.java</span>
+          <h2 class="text-4xl font-black text-white mt-1">Salida Esperada de <code>clase15u2_pedido_detalle_resuelto</code></h2>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+          <div class="code-box">
+            <div class="text-xs font-bold uppercase text-emerald-400 mb-2">Ejecución (javac *.java &amp;&amp; java Main):</div>
+<pre>Pedido PED-2026-01 | Cliente: Cliente 1 | Items: 3
+ - Laptop 14 pulgadas x1 = $750.00
+ - Mouse Inalambrico x2 = $51.00
+ - Mochila Ejecutiva x1 = $45.00
+Total a pagar: $846.00
+Pedido PED-2026-01 cancelado: sus detalles fueron eliminados (items = 0).
+Producto intacto en catalogo tras cancelar pedido: Laptop 14 pulgadas ($750.0)</pre>
+          </div>
+          <div class="glass-card p-6 space-y-4">
+            <h3 class="text-2xl font-extrabold text-cyan-300">Checklist de Validación</h3>
+            <ul class="space-y-2 text-base text-slate-200">
+              <li>✓ <code>Items: 3</code> con subtotales exactos (<code>$750.00 + $51.00 + $45.00 = $846.00</code>).</li>
+              <li>✓ Al llamar a <code>cancelarPedido()</code>, los <code>DetallePedido</code> quedan en <code>0</code> (Composición).</li>
+              <li>✓ El objeto <code>laptop</code> sigue existiendo intacto (Agregación).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 16: TALLER TA — ORGANIZADORES GRÁFICOS (NOTEBOOKLM Y DRAW.IO) -->
+    <section class="slide">
+      <div class="slide-shell">
+        <div>
+          <span class="text-sm font-extrabold uppercase tracking-wider text-amber-400">Actividad TA (1.0h) • Elaboración de Organizadores Gráficos</span>
+          <h2 class="text-4xl font-black text-white mt-1">Taller con <strong>NotebookLM</strong> y <strong>Draw.io</strong></h2>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="glass-card p-6 border-t-4 border-violet-400 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-2xl font-extrabold text-violet-300">1. NotebookLM</h3>
+              <span class="px-3 py-1 rounded-full bg-violet-500/20 text-violet-200 text-xs font-bold">Organizador Conceptual</span>
+            </div>
+            <ul class="space-y-2 text-base text-slate-200">
+              <li>• Crea un cuaderno <code>POO_S15_Relaciones_Clases</code> con los apuntes de clase.</li>
+              <li>• Genera el <strong>Mapa Mental / Esquema Conceptual</strong> sintetizando Asociación, Agregación y Composición, su ciclo de vida y ejemplos.</li>
+              <li>• Exporta o captura el gráfico en alta resolución para tu documento PDF.</li>
+            </ul>
+          </div>
+
+          <div class="glass-card p-6 border-t-4 border-cyan-400 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-2xl font-extrabold text-cyan-300">2. Draw.io</h3>
+              <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-200 text-xs font-bold">Cuadro Comparativo + UML</span>
+            </div>
+            <ul class="space-y-2 text-base text-slate-200">
+              <li>• Dibuja un <strong>Cuadro Comparativo Visual</strong> de las 3 relaciones (símbolo, frase clave, ciclo de vida y código Java).</li>
+              <li>• Modela el <strong>Diagrama UML completo</strong> de <code>Pedido</code> ◆── <code>DetallePedido</code> ◇── <code>Producto</code> con multiplicidades y tipos.</li>
+              <li>• Exporta como <strong>PNG nítido (200%)</strong> e insértalo en el documento PDF.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 17: TAREA EN MOODLE — DOCUMENTO CON LOS GRÁFICOS -->
+    <section class="slide">
+      <div class="slide-shell">
+        <div>
+          <span class="text-sm font-extrabold uppercase tracking-wider text-emerald-400">Configuración de Entrega en Moodle • Taller Sesión 15</span>
+          <h2 class="text-4xl font-black text-white mt-1">¿Qué Debe Contener el Documento PDF a Subir en Moodle?</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="glass-card p-5 border-t-4 border-slate-400 space-y-2">
+            <div class="font-mono text-xs font-bold text-slate-400">SECCIÓN 1</div>
+            <h3 class="text-xl font-extrabold text-white">Carátula Oficial</h3>
+            <p class="text-sm text-slate-300">Datos ESPAM MFL, asignatura POO (CDS-0201), estudiante y fecha <code>30/11/2026</code>.</p>
+          </div>
+          <div class="glass-card p-5 border-t-4 border-violet-400 space-y-2">
+            <div class="font-mono text-xs font-bold text-violet-300">SECCIÓN 2</div>
+            <h3 class="text-xl font-extrabold text-white">Gráfico NotebookLM</h3>
+            <p class="text-sm text-slate-300">Imagen legible del organizador conceptual / mapa mental + breve reflexión de 3 líneas.</p>
+          </div>
+          <div class="glass-card p-5 border-t-4 border-cyan-400 space-y-2">
+            <div class="font-mono text-xs font-bold text-cyan-300">SECCIÓN 3</div>
+            <h3 class="text-xl font-extrabold text-white">Gráficos Draw.io</h3>
+            <p class="text-sm text-slate-300">Cuadro comparativo visual + diagrama UML completo de <code>Pedido</code>, <code>DetallePedido</code> y <code>Producto</code>.</p>
+          </div>
+          <div class="glass-card p-5 border-t-4 border-emerald-400 space-y-2">
+            <div class="font-mono text-xs font-bold text-emerald-300">SECCIÓN 4</div>
+            <h3 class="text-xl font-extrabold text-white">Código y Consola</h3>
+            <p class="text-sm text-slate-300">Código completado de los 5 <code>TODO</code>, captura de consola nítida y conclusiones (+ <code>.zip</code> o GitHub).</p>
+          </div>
+        </div>
+        <div class="glass-card p-4 text-base text-slate-200">
+          Guía detallada en: <code class="text-emerald-300 font-bold">guia_ta_organizadores_graficos_poo_clase15.md</code> • Nombre sugerido: <code>Apellido_Nombre_Taller_S15_POO.pdf</code>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 18: MATRIZ DE CALIFICACIÓN MOODLE -->
+    <section class="slide">
+      <div class="slide-shell">
+        <div>
+          <span class="text-sm font-extrabold uppercase tracking-wider text-emerald-400">Tarea Moodle • Matriz de Calificación (10.00 Puntos)</span>
+          <h2 class="text-4xl font-black text-white mt-1">Rúbrica Oficial — Taller Sesión 15 (POO)</h2>
+        </div>
+        <div class="glass-card overflow-hidden">
+          <table class="w-full text-left border-collapse text-sm sm:text-base">
+            <thead>
+              <tr class="bg-slate-900 text-emerald-300 border-b border-slate-700">
+                <th class="p-4">Criterio de Evaluación</th>
+                <th class="p-4 text-center">Peso</th>
+                <th class="p-4">Nivel Excelente (100%)</th>
+                <th class="p-4">Nivel En Desarrollo (50%)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-slate-200">
+              <tr>
+                <td class="p-4 font-bold text-white">1. Organizadores Gráficos (NotebookLM y Draw.io)</td>
+                <td class="p-4 text-center font-mono font-bold text-emerald-400">3.00</td>
+                <td class="p-4">Mapa/esquema de NotebookLM + cuadro comparativo y UML completo en Draw.io (<code>◇</code>, <code>◆</code> y multiplicidades).</td>
+                <td class="p-4 text-slate-400">Solo entrega una herramienta o confunde rombos UML.</td>
+              </tr>
+              <tr>
+                <td class="p-4 font-bold text-white">2. Composición <code>Pedido</code> – <code>DetallePedido</code></td>
+                <td class="p-4 text-center font-mono font-bold text-emerald-400">3.00</td>
+                <td class="p-4"><code>Pedido</code> instancia <code>DetallePedido</code> internamente, calcula total exacto y vacía detalles al cancelar.</td>
+                <td class="p-4 text-slate-400">Rompe la composición o falla cálculo de subtotales/total.</td>
+              </tr>
+              <tr>
+                <td class="p-4 font-bold text-white">3. Agregación (<code>Producto</code>) y Pruebas <code>Main</code></td>
+                <td class="p-4 text-center font-mono font-bold text-emerald-400">2.00</td>
+                <td class="p-4">Completa <code>TODO 5</code> con 3 productos y comprueba en consola que <code>Producto</code> sobrevive.</td>
+                <td class="p-4 text-slate-400">No completa <code>TODO 5</code> ni prueba supervivencia del producto.</td>
+              </tr>
+              <tr>
+                <td class="p-4 font-bold text-white">4. Documento PDF Integrado y Evidencias</td>
+                <td class="p-4 text-center font-mono font-bold text-emerald-400">2.00</td>
+                <td class="p-4">PDF con carátula oficial, gráficos nítidos integrados, captura de consola y conclusiones.</td>
+                <td class="p-4 text-slate-400">Falta carátula, captura de consola o gráficos legibles.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 19: SÍNTESIS PREVIA AL TEST -->
+    <section class="slide">
+      <div class="slide-shell">
+        <div>
+          <span class="text-sm font-extrabold uppercase tracking-wider text-cyan-400">Síntesis Conceptual • Resumen Visual</span>
+          <h2 class="text-4xl font-black text-white mt-1">3 Ideas Clave antes de la Evaluación</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="glass-card p-6 space-y-2">
+            <div class="font-mono font-extrabold text-sky-400 text-sm">ASOCIACIÓN (──)</div>
+            <h3 class="text-2xl font-extrabold text-white">Colaboración Libre</h3>
+            <p class="text-base text-slate-300">Dos clases se conocen o usan sin pertenencia de ciclo de vida.</p>
+          </div>
+          <div class="glass-card p-6 space-y-2">
+            <div class="font-mono font-extrabold text-amber-400 text-sm">AGREGACIÓN (◇──)</div>
+            <h3 class="text-2xl font-extrabold text-white">La Parte Sobrevive</h3>
+            <p class="text-base text-slate-300">Llega creada desde afuera; eliminar el contenedor no destruye a la parte (<code>DetallePedido ◇── Producto</code>).</p>
+          </div>
+          <div class="glass-card p-6 space-y-2">
+            <div class="font-mono font-extrabold text-emerald-400 text-sm">COMPOSICIÓN (◆──)</div>
+            <h3 class="text-2xl font-extrabold text-white">Ciclo de Vida Compartido</h3>
+            <p class="text-base text-slate-300">El contenedor la crea internamente y la destruye consigo (<code>Pedido ◆── DetallePedido</code>).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 20: ENCUADRE DEL TEST -->
+    <section class="slide">
+      <div class="slide-shell items-center text-center">
+        <span class="px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-sm font-extrabold uppercase tracking-wider">
+          Evaluación Formativa de Cierre • 15 Preguntas
+        </span>
+        <h2 class="text-5xl font-black text-white">Test Interactivo: Relaciones entre Clases</h2>
+        <p class="text-xl text-slate-300 max-w-3xl">
+          Evalúa tu dominio sobre Asociación, Agregación, Composición, notación UML, <code>Pedido</code>–<code>DetallePedido</code> y las herramientas del taller.
+        </p>
+        <div class="glass-card p-6 max-w-xl w-full space-y-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Turno de Participación en Aula</div>
+          <div id="student-picker-display" class="text-3xl font-black text-white py-3 rounded-xl bg-slate-950 border border-slate-800">
+            Estudiante seleccionado: —
+          </div>
+          <div class="flex justify-center gap-3">
+            <button onclick="pickRandomStudent()" class="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-extrabold text-base transition">🎲 Sortear Estudiante (1–10)</button>
+            <button onclick="goToSlide(20)" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-base transition">Iniciar Test →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 21: EVALUADOR DE 15 PREGUNTAS -->
+    <section class="slide">
+      <div class="slide-shell">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="px-3.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-mono font-extrabold text-sm">
+              Pregunta <span id="quiz-question-number">1</span> de 15
+            </span>
+            <span class="px-3.5 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 font-mono font-extrabold text-sm">
+              Aciertos: <span id="quiz-score-badge">0</span> / 15
+            </span>
+          </div>
+          <div id="quiz-pills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="glass-card p-6 sm:p-8 space-y-5">
+          <h3 id="quiz-question-text" class="text-2xl sm:text-3xl font-extrabold text-white leading-snug"></h3>
+          <div id="quiz-options-container" class="grid grid-cols-1 gap-3"></div>
+          <div id="quiz-feedback-box" class="hidden"></div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+            <button id="btn-quiz-prev" onclick="navQuizQuestion(-1)" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-bold text-base">← Anterior</button>
+            <button onclick="navQuizQuestion(1)" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-base"><span id="btn-quiz-next-text">Siguiente</span> →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 22: RESULTADOS FINALES -->
+    <section class="slide">
+      <div class="slide-shell items-center text-center">
+        <span class="px-4 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-sm font-extrabold uppercase tracking-wider">
+          Resultados de la Evaluación • Sesión 15
+        </span>
+        <h2 class="text-5xl font-black text-white">Puntaje Final del Aula</h2>
+        <div class="glass-card p-8 max-w-2xl w-full space-y-4">
+          <div id="final-score-display" class="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">0 / 15</div>
+          <div id="final-percentage-badge" class="inline-block px-4 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-emerald-300 font-mono font-bold text-lg">0% de Efectividad</div>
+          <p id="final-eval-msg" class="text-lg text-slate-300 leading-relaxed"></p>
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-base text-slate-300">
+            <strong class="text-amber-300">Próxima Sesión 16 (02/12/2026):</strong> Proyecto integrador y evaluación de Resultado de Aprendizaje B (Unidad 2).
+          </div>
+          <div class="flex justify-center gap-3 pt-2">
+            <button onclick="resetFullQuiz()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold">↺ Reiniciar Test</button>
+            <button onclick="goToSlide(0)" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold">Inicio de Presentación</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="h-[58px] bg-slate-950/95 border-t border-slate-800 px-6 flex items-center justify-between shrink-0 z-30">
+    <div class="flex items-center gap-2.5">
+      <button id="btn-prev" onclick="changeSlide(-1)" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-sm transition disabled:opacity-40">◀ Anterior</button>
+      <button id="btn-next" onclick="changeSlide(1)" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm transition disabled:opacity-40">Siguiente ▶</button>
+    </div>
+    <div class="text-xs text-slate-400 hidden sm:block">Atajos: [← / →] • ESPAM MFL • CDS-0201</div>
+    <div class="text-xs font-mono text-slate-400">30/11/2026</div>
+  </footer>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    let currentSlide = 0;
+
+    function showSlide(n) {
+      if (n < 0) n = 0;
+      if (n >= slides.length) n = slides.length - 1;
+      slides[currentSlide].classList.remove('active');
+      currentSlide = n;
+      slides[currentSlide].classList.add('active');
+      document.getElementById('slide-counter').textContent =
+        String(currentSlide + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+      document.getElementById('progress-bar').style.width = (((currentSlide + 1) / slides.length) * 100) + '%';
+      document.getElementById('btn-prev').disabled = (currentSlide === 0);
+      document.getElementById('btn-next').disabled = (currentSlide === slides.length - 1);
+      if (currentSlide === slides.length - 1) updateFinalResults();
+    }
+    function changeSlide(dir) { showSlide(currentSlide + dir); }
+    function goToSlide(idx) { showSlide(idx); }
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'ArrowRight') changeSlide(1);
+      if (e.key === 'ArrowLeft') changeSlide(-1);
+    });
+
+    // === SIMULADOR 1: CICLO DE VIDA ===
+    let deptoAlive = true;
+    let pedidoAlive = true;
+
+    function renderLifeSim() {
+      document.getElementById('life-agg-view').innerHTML = `
+        <div class="p-3 rounded-xl border ${deptoAlive ? 'bg-amber-950/40 border-amber-500 text-amber-200' : 'bg-rose-950/30 border-rose-700/60 text-rose-300 line-through opacity-60'} font-mono font-bold text-sm">
+          ${deptoAlive ? '📦 Departamento("Computación") — ACTIVO' : '✖ Departamento = null (ELIMINADO)'}
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-xl bg-emerald-950/50 border border-emerald-500 text-emerald-200 font-mono text-sm font-bold">✓ Docente("Ing. Sofia Vera")<br><span class="text-xs text-emerald-300">SOBREVIVE</span></div>
+          <div class="p-3 rounded-xl bg-emerald-950/50 border border-emerald-500 text-emerald-200 font-mono text-sm font-bold">✓ Docente("Ing. Carlos Ruiz")<br><span class="text-xs text-emerald-300">SOBREVIVE</span></div>
+        </div>`;
+      document.getElementById('life-agg-msg').textContent = deptoAlive
+        ? 'Pulsa "Eliminar Departamento" para comprobar qué sucede con los docentes.'
+        : '✓ En Agregación (◇), los docentes siguen existiendo independientemente del departamento.';
+
+      document.getElementById('life-comp-view').innerHTML = `
+        <div class="p-3 rounded-xl border ${pedidoAlive ? 'bg-emerald-950/40 border-emerald-500 text-emerald-200' : 'bg-rose-950/30 border-rose-700/60 text-rose-300 line-through opacity-60'} font-mono font-bold text-sm">
+          ${pedidoAlive ? '🧾 Pedido("PED-2026-01") — ACTIVO' : '✖ Pedido cancelado / eliminado'}
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-xl border font-mono text-sm font-bold ${pedidoAlive ? 'bg-cyan-950/40 border-cyan-500 text-cyan-200' : 'bg-rose-950/40 border-rose-600 text-rose-300 line-through opacity-55'}">
+            ${pedidoAlive ? '📄 Detalle: Laptop x1' : '✖ Detalle destruido'}
+          </div>
+          <div class="p-3 rounded-xl border font-mono text-sm font-bold ${pedidoAlive ? 'bg-cyan-950/40 border-cyan-500 text-cyan-200' : 'bg-rose-950/40 border-rose-600 text-rose-300 line-through opacity-55'}">
+            ${pedidoAlive ? '📄 Detalle: Mouse x2' : '✖ Detalle destruido'}
+          </div>
+        </div>`;
+      document.getElementById('life-comp-msg').textContent = pedidoAlive
+        ? 'Pulsa "Cancelar / Eliminar Pedido" para observar la destrucción en cascada.'
+        : '✓ En Composición (◆), los DetallePedido desaparecen junto con el Pedido (mientras los Producto del catálogo sobreviven).';
+    }
+    function destroyDepto() { deptoAlive = false; renderLifeSim(); }
+    function destroyPedido() { pedidoAlive = false; renderLifeSim(); }
+    function resetLifeSim() { deptoAlive = true; pedidoAlive = true; renderLifeSim(); }
+
+    // === SIMULADOR 2: CLASIFICADOR ===
+    const clfCases = [
+      { text: '1. Un Pedido contiene múltiples DetallePedido que solo existen dentro de ese Pedido.', ans: 'composicion', exp: 'Composición (◆──): ciclo de vida totalmente dependiente.' },
+      { text: '2. Una Playlist agrupa Canciones; si borras la Playlist, las Canciones permanecen en la app.', ans: 'agregacion', exp: 'Agregación (◇──): las canciones sobreviven sin la playlist.' },
+      { text: '3. Un Estudiante solicita préstamos en una Biblioteca.', ans: 'asociacion', exp: 'Asociación (──): colaboración entre objetos independientes sin relación todo–parte.' },
+      { text: '4. Un Edificio está conformado por Pisos; al demoler el Edificio, los Pisos dejan de existir.', ans: 'composicion', exp: 'Composición (◆──): un Piso no puede existir separado de su Edificio.' },
+      { text: '5. Un EquipoProyecto agrupa Desarrolladores que pueden moverse a otro equipo si el proyecto cierra.', ans: 'agregacion', exp: 'Agregación (◇──): los desarrolladores tienen ciclo de vida propio.' },
+      { text: '6. Un Docente imparte clases a Estudiantes durante el semestre.', ans: 'asociacion', exp: 'Asociación (──): relación de interacción/colaboración mutua.' }
+    ];
+    let clfIdx = 0;
+    function renderClf() {
+      document.getElementById('clf-counter').textContent = `Caso ${clfIdx + 1} / ${clfCases.length}`;
+      document.getElementById('clf-text').textContent = clfCases[clfIdx].text;
+      document.getElementById('clf-feedback').classList.add('hidden');
+    }
+    function checkClf(choice) {
+      const fb = document.getElementById('clf-feedback');
+      const ok = (choice === clfCases[clfIdx].ans);
+      fb.classList.remove('hidden');
+      fb.className = ok
+        ? 'p-4 rounded-xl text-base bg-emerald-950/50 border border-emerald-500 text-emerald-200'
+        : 'p-4 rounded-xl text-base bg-rose-950/50 border border-rose-500 text-rose-200';
+      fb.innerHTML = `<strong>${ok ? '✓ ¡Clasificación correcta!' : '✗ Revisa el ciclo de vida:'}</strong> ${clfCases[clfIdx].exp}`;
+    }
+    function navClf(dir) { clfIdx = (clfIdx + dir + clfCases.length) % clfCases.length; renderClf(); }
+
+    // === SORTEO DE PARTICIPACIÓN ===
+    function pickRandomStudent() {
+      const n = Math.floor(Math.random() * 10) + 1;
+      document.getElementById('student-picker-display').textContent = `Estudiante seleccionado: Estudiante ${n}`;
+    }
+
+    // === TEST DE 15 PREGUNTAS (4 A, 4 B, 4 C, 3 D) ===
+    const questions = [
+      { q: "¿Qué relación UML representa una conexión general donde un objeto usa o colabora con otro sin relación de todo-parte ni propiedad de ciclo de vida?", options: ["A) Composición.", "B) Asociación.", "C) Herencia múltiple.", "D) Abstracción pura."], correct: 1, exp: "La asociación se dibuja con una línea simple (──) y expresa conocimiento o interacción entre objetos independientes." },
+      { q: "En un diagrama UML, ¿cómo se representa la Agregación y qué ocurre con las partes si se elimina el contenedor?", options: ["A) Con un rombo blanco hueco (◇──) en el lado del todo; las partes sobreviven de forma independiente.", "B) Con un rombo negro relleno; las partes se borran de inmediato.", "C) Con una flecha discontinua hacia una interfaz.", "D) No tiene símbolo en UML."], correct: 0, exp: "La agregación expresa una relación 'tiene un' débil donde el ciclo de vida de la parte no depende del contenedor." },
+      { q: "En UML, ¿cómo se representa la Composición y qué sucede al destruirse el objeto contenedor?", options: ["A) Con una línea simple sin rombo.", "B) Con un rombo blanco hueco y las partes sobreviven.", "C) Con un triángulo hueco apuntando al padre.", "D) Con un rombo negro relleno (◆──) en el lado del todo; las partes nacen y mueren junto con el contenedor."], correct: 3, exp: "La composición modela una pertenencia exclusiva y fuerte ('parte de') con ciclo de vida dependiente." },
+      { q: "¿Cuál de los siguientes pares de clases es el ejemplo clásico de Composición en sistemas empresariales?", options: ["A) Estudiante y Biblioteca.", "B) Equipo de fútbol y Jugadores.", "C) Pedido y sus líneas DetallePedido.", "D) Médico y Paciente."], correct: 2, exp: "Un DetallePedido carece de sentido sin el Pedido que lo originó; al cancelar o borrar el pedido, sus detalles desaparecen." },
+      { q: "¿Cuál de los siguientes casos representa mejor una Agregación?", options: ["A) Departamento y sus Docentes: si el departamento se cierra, los docentes continúan existiendo en la universidad.", "B) Casa y Habitaciones: si la casa se demuele, las habitaciones desaparecen.", "C) Pedido y DetallePedido.", "D) Libro y sus Páginas físicas inseparables."], correct: 0, exp: "Los docentes tienen existencia independiente fuera del departamento." },
+      { q: "En Java, ¿cómo se refleja correctamente la Composición entre Pedido y DetallePedido?", options: ["A) Haciendo que Pedido herede de DetallePedido con extends.", "B) Pedido instancia internamente new DetallePedido(producto, cantidad) dentro de agregarDetalle() y administra su lista privada.", "C) Guardando solo el nombre del cliente sin lista.", "D) Declarando DetallePedido como interfaz."], correct: 1, exp: "Al crear la parte dentro del propio contenedor, Pedido controla completamente el nacimiento y la eliminación de cada DetallePedido." },
+      { q: "En DetallePedido, ¿por qué la relación hacia Producto se clasifica como Agregación y no como Composición?", options: ["A) Porque Producto no tiene atributos.", "B) Porque un pedido nunca puede tener productos.", "C) Porque Producto siempre se borra al cancelar un pedido.", "D) Porque el Producto se crea fuera del pedido (pertenece al catálogo) y sigue existiendo aunque el pedido se cancele."], correct: 3, exp: "Eliminar un pedido nunca debe eliminar el producto del inventario de la tienda." },
+      { q: "Si en el diagrama UML entre Pedido y DetallePedido aparece la multiplicidad 1 a 1..*, ¿qué significa?", options: ["A) Que un pedido siempre tiene cero detalles.", "B) Que un detalle puede pertenecer a diez pedidos a la vez.", "C) Que un pedido debe contener uno o varios detalles, y cada detalle pertenece exactamente a un pedido.", "D) Que solo puede existir un pedido en toda la aplicación."], correct: 2, exp: "1..* significa 'uno o muchos', expresando que un pedido válido posee al menos un ítem." },
+      { q: "En la analogía cotidiana 'Casa y Habitaciones', si se demuele la Casa las Habitaciones dejan de existir. ¿Qué relación modela esto?", options: ["A) Composición.", "B) Agregación.", "C) Asociación simple.", "D) Implementación de interfaz."], correct: 0, exp: "Existe dependencia total de ciclo de vida entre el todo (Casa) y sus partes (Habitacion)." },
+      { q: "En la analogía cotidiana 'Equipo de fútbol y Jugadores', si el club se disuelve los jugadores pueden fichar por otro equipo. ¿Qué relación es?", options: ["A) Composición fuerte.", "B) Agregación.", "C) Herencia simple.", "D) Recursividad."], correct: 1, exp: "El equipo agrupa jugadores ('tiene un'), pero cada jugador conserva su existencia independiente." },
+      { q: "En DetallePedido, si un Producto tiene precio 25.50 y la cantidad es 3, ¿qué valor retorna calcularSubtotal()?", options: ["A) 28.50", "B) 51.00", "C) 76.50", "D) 8.50"], correct: 2, exp: "El subtotal se calcula multiplicando producto.getPrecio() * cantidad (25.50 * 3 = 76.50)." },
+      { q: "¿Cuál es la diferencia fundamental entre una Asociación simple y una Agregación/Composición?", options: ["A) La asociación solo existe en Python.", "B) La composición no se puede escribir en Java.", "C) No existe ninguna diferencia conceptual entre ellas.", "D) La asociación indica colaboración sin jerarquía todo-parte, mientras agregación y composición modelan un contenedor formado por partes."], correct: 3, exp: "Tanto agregación como composición son formas especializadas de asociación 'todo-parte' diferenciadas por la fuerza del ciclo de vida." },
+      { q: "En Pedido.calcularTotal(), ¿cuál es la lógica correcta sobre la lista detalles?", options: ["A) Recorrer todos los objetos DetallePedido de la lista y acumular d.calcularSubtotal().", "B) Retornar siempre el precio del primer producto.", "C) Vaciar la lista antes de sumar.", "D) Multiplicar la cantidad de detalles por cero."], correct: 0, exp: "Cada detalle encapsula su propio subtotal y el pedido delega y suma cada línea." },
+      { q: "Dentro del taller de Organizadores Gráficos de la Sesión 15, ¿qué entregable se elabora con Draw.io?", options: ["A) La compilación automática del archivo .java.", "B) El archivo Excel de asistencia docente.", "C) El cuadro comparativo visual y el diagrama UML completo de Pedido, DetallePedido y Producto con rombos y multiplicidades.", "D) Un video de 30 minutos sin diagramas."], correct: 2, exp: "Draw.io permite diagramar notación UML exacta (◇, ◆, atributos, métodos y multiplicidades) y exportarla en PNG nítido." },
+      { q: "Dentro del taller de Organizadores Gráficos de la Sesión 15, ¿para qué se utiliza NotebookLM?", options: ["A) Para compilar código Java en el servidor.", "B) Para sintetizar las fuentes de la clase en un mapa mental o esquema conceptual estructurado antes de integrarlo al documento PDF.", "C) Para reemplazar el IDE al escribir Pedido.java.", "D) Para gestionar ramas en GitHub."], correct: 1, exp: "NotebookLM ayuda a estructurar las ideas clave y contrastes a partir de los apuntes y guías oficiales de la sesión." }
+    ];
+
+    let currentQuizIndex = 0;
+    const userQuizAnswers = {};
+    let score = 0;
+
+    function renderQuizPills() {
+      const container = document.getElementById('quiz-pills');
+      container.innerHTML = '';
+      questions.forEach((q, idx) => {
+        const btn = document.createElement('button');
+        const isCurrent = (idx === currentQuizIndex);
+        const ans = userQuizAnswers[idx];
+        let bgClass = 'bg-slate-900 text-slate-400 border-slate-800';
+        if (ans !== undefined) bgClass = (ans === q.correct) ? 'bg-emerald-950 border-emerald-600 text-emerald-300 font-bold' : 'bg-rose-950 border-rose-600 text-rose-300 font-bold';
+        const ringClass = isCurrent ? 'ring-2 ring-emerald-400 scale-105 font-black text-white' : 'hover:border-slate-600';
+        btn.className = `w-9 h-9 rounded-lg border text-sm font-mono transition flex items-center justify-center shrink-0 ${bgClass} ${ringClass}`;
+        btn.textContent = idx + 1;
+        btn.onclick = () => loadQuizQuestion(idx);
+        container.appendChild(btn);
+      });
+    }
+
+    function loadQuizQuestion(idx) {
+      if (idx < 0) idx = 0;
+      if (idx >= questions.length) idx = questions.length - 1;
+      currentQuizIndex = idx;
+      renderQuizPills();
+      const q = questions[idx];
+      document.getElementById('quiz-question-number').textContent = idx + 1;
+      document.getElementById('quiz-question-text').textContent = q.q;
+      document.getElementById('btn-quiz-next-text').textContent = (idx === questions.length - 1) ? 'Ver Resultados' : 'Siguiente';
+      document.getElementById('btn-quiz-prev').disabled = (idx === 0);
+
+      const optContainer = document.getElementById('quiz-options-container');
+      optContainer.innerHTML = '';
+      const feedbackBox = document.getElementById('quiz-feedback-box');
+      feedbackBox.classList.add('hidden');
+      const existingAns = userQuizAnswers[idx];
+
+      q.options.forEach((optText, optIdx) => {
+        const btn = document.createElement('button');
+        const letter = ['A', 'B', 'C', 'D'][optIdx];
+        const isSelected = (existingAns === optIdx);
+        const isCorrect = (optIdx === q.correct);
+        let optClass = 'bg-slate-950 hover:bg-slate-800 border-slate-800 text-slate-300 hover:text-white';
+        if (existingAns !== undefined) {
+          if (isSelected) optClass = isCorrect ? 'bg-emerald-950/80 border-emerald-500 text-emerald-200 ring-1 ring-emerald-400' : 'bg-rose-950/80 border-rose-500 text-rose-200 ring-1 ring-rose-400';
+          else if (isCorrect) optClass = 'bg-emerald-950/40 border-emerald-600 text-emerald-300';
+          else optClass = 'bg-slate-950 border-slate-900 text-slate-600 opacity-60';
+        }
+        btn.className = `w-full text-left p-4 rounded-xl border transition text-base sm:text-lg flex items-center justify-between shadow-sm cursor-pointer ${optClass}`;
+        btn.innerHTML = `<div class="flex items-center gap-3"><span class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-emerald-400 font-bold text-sm flex items-center justify-center shrink-0">${letter}</span><span>${optText.replace(/^[A-D]\)\s*/, '')}</span></div><span class="text-base font-bold ml-2">${existingAns !== undefined ? (isCorrect ? '✓' : (isSelected ? '✗' : '')) : ''}</span>`;
+        if (existingAns === undefined) btn.onclick = () => selectSingleQuizOption(optIdx);
+        optContainer.appendChild(btn);
+      });
+
+      if (existingAns !== undefined) {
+        feedbackBox.classList.remove('hidden');
+        const isCorrect = (existingAns === q.correct);
+        feedbackBox.className = isCorrect ? 'p-4 rounded-xl text-sm sm:text-base leading-relaxed bg-emerald-950/40 border border-emerald-700/80 text-emerald-200' : 'p-4 rounded-xl text-sm sm:text-base leading-relaxed bg-rose-950/40 border border-rose-700/80 text-rose-200';
+        feedbackBox.innerHTML = `<div class="font-bold mb-1 ${isCorrect ? 'text-emerald-400' : 'text-rose-400'}">${isCorrect ? '✓ ¡Respuesta Correcta!' : '✗ Respuesta Incorrecta'}</div><div><strong>Justificación Técnica:</strong> ${q.exp}</div>`;
+      }
+      updateQuizScoreDisplay();
+    }
+
+    function selectSingleQuizOption(optIdx) {
+      if (userQuizAnswers[currentQuizIndex] !== undefined) return;
+      userQuizAnswers[currentQuizIndex] = optIdx;
+      if (optIdx === questions[currentQuizIndex].correct) confetti({ particleCount: 25, spread: 50, origin: { y: 0.7 } });
+      loadQuizQuestion(currentQuizIndex);
+    }
+
+    function navQuizQuestion(dir) {
+      const nextIdx = currentQuizIndex + dir;
+      if (nextIdx >= questions.length) { updateFinalResults(); showSlide(21); }
+      else if (nextIdx >= 0) loadQuizQuestion(nextIdx);
+    }
+
+    function updateQuizScoreDisplay() {
+      let currentScore = 0;
+      Object.keys(userQuizAnswers).forEach(idx => { if (userQuizAnswers[idx] === questions[idx].correct) currentScore++; });
+      score = currentScore;
+      document.getElementById('quiz-score-badge').textContent = score;
+    }
+
+    function updateFinalResults() {
+      updateQuizScoreDisplay();
+      const pct = Math.round((score / questions.length) * 100);
+      document.getElementById('final-score-display').textContent = `${score} / ${questions.length}`;
+      document.getElementById('final-percentage-badge').textContent = `${pct}% de Efectividad`;
+      const msg = document.getElementById('final-eval-msg');
+      if (score === 15) { msg.innerHTML = '<strong class="text-emerald-400">¡Excelente!</strong> Dominas Asociación, Agregación, Composición y el modelado Pedido–DetallePedido.'; confetti({ particleCount: 110, spread: 75, origin: { y: 0.6 } }); }
+      else if (score >= 11) { msg.innerHTML = '<strong class="text-cyan-400">¡Muy Buen Desempeño!</strong> Comprendes el ciclo de vida de objetos y la notación UML.'; confetti({ particleCount: 55, spread: 60, origin: { y: 0.6 } }); }
+      else { msg.innerHTML = '<strong class="text-amber-400">Evaluación Concluida.</strong> Repasa el simulador de ciclo de vida y completa tu organizador gráfico en NotebookLM y Draw.io.'; }
+    }
+
+    function resetFullQuiz() {
+      Object.keys(userQuizAnswers).forEach(k => delete userQuizAnswers[k]);
+      score = 0;
+      currentQuizIndex = 0;
+      loadQuizQuestion(0);
+      showSlide(20);
+    }
+
+    renderLifeSim();
+    renderClf();
+    loadQuizQuestion(0);
+    showSlide(0);
+  </script>
+</body>
+</html>
